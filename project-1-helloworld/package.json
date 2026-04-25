@@ -1,0 +1,17 @@
+{
+  "name": "project-1-helloworld",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@langchain/core": "^1.1.41",
+    "@langchain/ollama": "^1.2.6",
+    "express": "^5.2.1"
+  }
+}
