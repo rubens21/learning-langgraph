@@ -11,11 +11,15 @@ const model = new ChatOllama({
 });
 
 // createToolCallingAgent requires this exact placeholder name
+// Build a chat prompt from an ordered list of message templates.
 const prompt = ChatPromptTemplate.fromMessages([
+  // System instructions define global behavior and tell the model which tools exist.
   ['system', `You are a helpful assistant with access to tools.
 Use tools when needed. Think step by step.
 Available tools: get_weather, calculator, read_file.`],
+  // Human template maps runtime user text into the prompt as {input}.
   ['human', '{input}'],
+  // Scratchpad placeholder is where intermediate tool-call traces are injected between turns.
   new MessagesPlaceholder('agent_scratchpad'), // ← required: stores the think→act→observe trace
 ]);
 

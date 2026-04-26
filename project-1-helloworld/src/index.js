@@ -13,6 +13,7 @@ const {
 } = require("@langchain/community/stores/message/in_memory");
 const { OllamaEmbeddings } = require("@langchain/ollama");
 const { agentExecutor } = require("./agent");
+const { graph } = require("./graph.js");
 const app = express();
 const PORT = 3000;
 const model = new ChatOllama({
@@ -183,6 +184,21 @@ app.post('/agent', async (req, res) => {
         result: observation,
       })),
     });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/graph-agent", async (req, res) => {
+  const { message, threadId = "default" } = req.body;
+
+  try {
+    const result = await graph.invoke(
+      { messages: [{ role: "user", content: message }] },
+      { configurable: { thread_id: threadId } }
+    );
+    const lastMessage = result.messages[result.messages.length - 1];
+    res.json({ reply: lastMessage.content });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
