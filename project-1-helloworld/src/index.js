@@ -14,6 +14,7 @@ const {
 const { OllamaEmbeddings } = require("@langchain/ollama");
 const { agentExecutor } = require("./agent");
 const { graphReady } = require("./graph.js");
+const { graph9Ready } = require("./graph9.js");
 const { startReview, approveReview, pendingReviews } = require("./review.js");
 const app = express();
 const PORT = 3000;
@@ -241,6 +242,28 @@ app.post("/approve/:threadId", async (req, res) => {
   try {
     const messages = await approveReview(req.params.threadId, req.body.approved);
     res.status(200).json({ status: "approved", messageCount: messages.length });
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error";
+    res.status(500).json({ error: errorMessage });
+  }
+});
+
+app.post("/research", async (req, res) => {
+  try {
+    const { threadId, topic } = req.body;
+    const graph = await graph9Ready;
+    const result = await graph.invoke(
+      { topic },
+      { configurable: { thread_id: threadId } }
+    );
+
+    res.status(200).json({
+      topic: result.topic,
+      summary: result.summary,
+      iterations: result.iterations,
+      feedback: result.feedback,
+    });
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : "Unknown error";

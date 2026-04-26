@@ -68,3 +68,21 @@ export const fileReaderTool = tool(
     }),
   }
 );
+
+// Tool 4: mock web search
+export const webSearchTool = tool(
+  async ({ query }) => {
+    return [
+      `Result 1: ${query} overview and latest developments from a mock tech blog.`,
+      `Result 2: ${query} explained with key concepts and examples from a mock encyclopedia.`,
+      `Result 3: ${query} practical guide and best practices from a mock tutorial site.`,
+    ].join('\n');
+  },
+  {
+    name: 'web_search',
+    description: 'Search the web for information about a topic. Returns a list of mock results.',
+    schema: z.object({
+      query: z.string().describe('Topic to search for on the web'),
+    }),
+  }
+);
