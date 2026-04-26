@@ -14,6 +14,7 @@ const {
 const { OllamaEmbeddings } = require("@langchain/ollama");
 const { agentExecutor } = require("./agent");
 const { graphReady } = require("./graph.js");
+const { startReview, approveReview, pendingReviews } = require("./review.js");
 const app = express();
 const PORT = 3000;
 const model = new ChatOllama({
@@ -202,6 +203,48 @@ app.post("/graph-agent", async (req, res) => {
     res.json({ reply: lastMessage.content });
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/review/start", async (req, res) => {
+  try {
+    const { threadId, message } = req.body;
+
+    void startReview(threadId, message).catch((err) => {
+      console.error("Review start failed:", err);
+    });
+
+    res.status(202).json({ status: "pending", threadId });
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error";
+    res.status(500).json({ error: errorMessage });
+  }
+});
+
+app.get("/review/:threadId", async (req, res) => {
+  try {
+    const review = pendingReviews.get(req.params.threadId);
+    if (!review) {
+      return res.status(404).json({ error: "not found" });
+    }
+
+    res.status(200).json({ status: "pending", draft: review.draft });
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error";
+    res.status(500).json({ error: errorMessage });
+  }
+});
+
+app.post("/approve/:threadId", async (req, res) => {
+  try {
+    const messages = await approveReview(req.params.threadId, req.body.approved);
+    res.status(200).json({ status: "approved", messageCount: messages.length });
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error";
+    res.status(500).json({ error: errorMessage });
   }
 });
 
