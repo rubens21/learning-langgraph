@@ -8,9 +8,11 @@ services:
     depends_on:
       - ollama
       - chroma
+      - postgres
     environment:
       - OLLAMA_BASE_URL=http://ollama:11434
       - CHROMA_URL=http://chroma:8000
+      - DATABASE_URL=postgresql://langgraph:langgraph@postgres:5432/langgraph
     restart: unless-stopped
 
   ollama:
@@ -28,6 +30,18 @@ services:
     volumes:
       - chroma_data:/chroma/chroma
     restart: unless-stopped
+  postgres:
+    image: postgres:17-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=langgraph
+      - POSTGRES_PASSWORD=langgraph
+      - POSTGRES_DB=langgraph
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
 volumes: 
   ollama_data:
   chroma_data:
+  postgres_data:

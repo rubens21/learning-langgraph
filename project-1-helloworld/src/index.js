@@ -13,7 +13,7 @@ const {
 } = require("@langchain/community/stores/message/in_memory");
 const { OllamaEmbeddings } = require("@langchain/ollama");
 const { agentExecutor } = require("./agent");
-const { graph } = require("./graph.js");
+const { graphReady } = require("./graph.js");
 const app = express();
 const PORT = 3000;
 const model = new ChatOllama({
@@ -193,6 +193,7 @@ app.post("/graph-agent", async (req, res) => {
   const { message, threadId = "default" } = req.body;
 
   try {
+    const graph = await graphReady;
     const result = await graph.invoke(
       { messages: [{ role: "user", content: message }] },
       { configurable: { thread_id: threadId } }

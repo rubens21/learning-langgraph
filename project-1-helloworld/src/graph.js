@@ -1,4 +1,5 @@
-import { END, MessagesAnnotation, MemorySaver, START, StateGraph } from '@langchain/langgraph';
+import { END, MessagesAnnotation, START, StateGraph } from '@langchain/langgraph';
+import { PostgresSaver } from '@langchain/langgraph-checkpoint-postgres';
 import { ToolNode } from '@langchain/langgraph/prebuilt';
 import { ChatOllama } from '@langchain/ollama';
 import { calculatorTool, fileReaderTool, weatherTool } from './tools.js';
@@ -31,6 +32,11 @@ const workflow = new StateGraph(MessagesAnnotation) // Creates a state graph key
   .addConditionalEdges('call_model', routeAfterModel, ['tools', END]) // Routes to tools if needed, otherwise ends.
   .addEdge('tools', 'call_model'); // Loops back so the model can use tool outputs in the next turn.
 
-export const graph = workflow.compile({
-  checkpointer: new MemorySaver(),
-});
+async function initGraph() {
+  const checkpointer = PostgresSaver.fromConnString(process.env.DATABASE_URL);
+  await checkpointer.setup();
+
+  return workflow.compile({ checkpointer });
+}
+
+export const graphReady = initGraph();
