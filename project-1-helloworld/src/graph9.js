@@ -107,6 +107,7 @@ async function supervisor(state) {
   if (accepted || state.iterations >= 3) {
     return {
       done: true,
+      iterations: state.iterations,
       feedback: accepted ? 'Accepted by supervisor.' : feedback,
     };
   }

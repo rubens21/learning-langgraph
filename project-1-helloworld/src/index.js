@@ -1,3 +1,4 @@
+require("langsmith/langchain");
 const express = require("express");
 const { ChatOllama } = require("@langchain/ollama");
 const {
