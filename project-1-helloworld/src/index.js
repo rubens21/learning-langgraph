@@ -12,12 +12,12 @@ const {
   ChatMessageHistory,
 } = require("@langchain/community/stores/message/in_memory");
 const { OllamaEmbeddings } = require("@langchain/ollama");
-
+const { agentExecutor } = require("./agent");
 const app = express();
 const PORT = 3000;
 const model = new ChatOllama({
   baseUrl: process.env.OLLAMA_BASE_URL || "http://localhost:11434",
-  model: "llama3",
+  model: "llama3.1",
 });
 const sessionStore = new Map();
 
@@ -164,6 +164,27 @@ app.post("/ask", async (req, res) => {
       error instanceof Error ? error.message : "Unknown error";
     // Standard JSON error shape with HTTP 500 for operational failures (Chroma down, model missing, etc.).
     res.status(500).json({ error: errorMessage });
+  }
+});
+
+app.post('/agent', async (req, res) => {
+  const { message } = req.body;
+  if (!message) return res.status(400).json({ error: 'message required' });
+
+  try {
+    const result = await agentExecutor.invoke({ input: message });
+    res.json({
+      input: message,
+      output: result.output,
+      // intermediate_steps shows each tool call + result — useful for debugging
+      steps: result.intermediateSteps?.map(([action, observation]) => ({
+        tool: action.tool,
+        input: action.toolInput,
+        result: observation,
+      })),
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 });
 
